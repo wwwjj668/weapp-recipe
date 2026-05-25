@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>跟着做菜 - 预览</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif; background: #f7f7f7; min-height: 100vh; }
+#app { max-width: 768px; margin: 0 auto; background: #f7f7f7; min-height: 100vh; position: relative; }
+.nav-bar { height: 48px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600; border-bottom: 1px solid #eee; position: sticky; top: 0; z-index: 50; }
+.nav-back { position: absolute; left: 12px; font-size: 24px; cursor: pointer; color: #666; padding: 4px 8px; }
+.page-content { padding: 16px; min-height: calc(100vh - 48px); }
+
+/* 首页 */
+.header { text-align: center; margin: 10px 0 24px; }
+.header h1 { font-size: 28px; font-weight: 700; color: #1a1a1a; }
+.header p { font-size: 14px; color: #999; margin-top: 4px; }
+.count-card { background: linear-gradient(135deg, #ff6b6b, #ee5a24); border-radius: 12px; padding: 16px; text-align: center; margin-bottom: 12px; }
+.count-card .label { font-size: 12px; color: rgba(255,255,255,0.8); }
+.count-card .num { font-size: 36px; font-weight: 700; color: #fff; }
+.ad-banner { background: #fffbe6; border-radius: 8px; padding: 10px; text-align: center; font-size: 13px; color: #b8860b; margin-bottom: 24px; cursor: pointer; }
+.cat-list { display: flex; flex-direction: column; gap: 12px; }
+.cat-item { background: #fff; border-radius: 12px; padding: 18px; display: flex; align-items: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06); cursor: pointer; }
+.cat-item:active { transform: scale(0.98); }
+.cat-icon { width: 52px; height: 52px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 26px; margin-right: 14px; background: linear-gradient(135deg, #fad0c4, #ff9a9e); }
+.cat-info { flex: 1; }
+.cat-name { font-size: 17px; font-weight: 600; color: #1a1a1a; }
+.cat-desc { font-size: 12px; color: #999; margin-top: 2px; }
+.cat-count { font-size: 14px; color: #ff6b6b; font-weight: 600; }
+
+/* 列表页 */
+.page-title { font-size: 22px; font-weight: 700; color: #1a1a1a; }
+.page-desc { font-size: 13px; color: #999; margin-top: 4px; margin-bottom: 16px; }
+.filter-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.filter-item { padding: 6px 16px; border-radius: 16px; font-size: 13px; background: #eee; color: #666; cursor: pointer; }
+.filter-item.active { background: #ff6b6b; color: #fff; }
+.region-bar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.region-item { padding: 5px 14px; border-radius: 12px; font-size: 12px; background: #fff3e0; color: #e65100; cursor: pointer; }
+.region-item.active { background: #ff6b6b; color: #fff; }
+.recipe-list { display: flex; flex-direction: column; gap: 12px; }
+.recipe-item { background: #fff; border-radius: 12px; padding: 18px; display: flex; align-items: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06); cursor: pointer; position: relative; }
+.recipe-item:active { transform: scale(0.98); }
+.recipe-item .heart-btn { font-size: 22px; margin-left: 12px; }
+.recipe-info { flex: 1; }
+.recipe-name { font-size: 17px; font-weight: 600; color: #1a1a1a; }
+.recipe-desc { font-size: 12px; color: #999; margin-top: 4px; }
+.recipe-tags { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+.tag { font-size: 11px; padding: 2px 10px; border-radius: 10px; }
+.tag.time { background: #fff3e0; color: #e65100; }
+.tag.difficulty { background: #e8f5e9; color: #2e7d32; }
+.tag.age { background: #fce4ec; color: #c2185b; }
+.tag.health { background: #ffebee; color: #c62828; }
+
+/* ===== 向导通用 ===== */
+.wizard { }
+.step-indicator { display: flex; align-items: center; justify-content: center; margin: 12px 0 20px; gap: 0; }
+.step-dot { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; background: #e0e0e0; color: #999; flex-shrink: 0; }
+.step-dot.active { background: #ff6b6b; color: #fff; }
+.step-dot.done { background: #4caf50; color: #fff; }
+.step-line { width: 28px; height: 2px; background: #e0e0e0; flex-shrink: 0; }
+.step-line.done { background: #4caf50; }
+.step-labels { display: flex; justify-content: space-between; margin: -12px 6px 16px; font-size: 10px; color: #999; }
+.step-labels .sl-active { color: #ff6b6b; font-weight: 600; }
+.step-labels .sl-done { color: #4caf50; }
+.step-body { }
+.hidden { display: none; }
+
+/* 详情头部 */
+.recipe-title { font-size: 22px; font-weight: 700; color: #1a1a1a; }
+.recipe-meta { display: flex; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
+.meta-item { font-size: 12px; color: #888; background: #f0f0f0; padding: 2px 10px; border-radius: 10px; }
+
+/* 健康提示 */
+.health-card {
+  background: #fff3e0; border-radius: 10px; padding: 12px; margin: 12px 0;
+  display: flex; gap: 10px; align-items: flex-start;
+}
+.health-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+.health-title { font-size: 13px; font-weight: 600; color: #e65100; }
+.health-text { font-size: 12px; color: #bf360c; margin-top: 4px; line-height: 1.5; }
+.health-tags { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.health-tag { font-size: 11px; padding: 2px 10px; border-radius: 10px; background: #ffccbc; color: #bf360c; }
+
+/* 确认按钮 */
+.confirm-btn {
+  display: block; width: 100%; padding: 14px; border: none; border-radius: 12px;
+  font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 20px;
+  background: linear-gradient(135deg, #ff6b6b, #ee5a24); color: #fff;
+}
+.confirm-btn:active { opacity: 0.9; }
+.back-btn {
+  display: block; width: 100%; padding: 12px; border: 1px solid #e0e0e0; border-radius: 12px;
+  font-size: 14px; cursor: pointer; margin-top: 10px;
+  background: #fff; color: #666; text-align: center;
+}
+.section-title { font-size: 15px; font-weight: 600; color: #333; margin: 16px 0 10px; display: flex; align-items: center; gap: 6px; }
+
+/* Step 1: 买菜 */
+.servings-control { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; background: #fff; border-radius: 10px; padding: 12px; }
+.servings-btns { display: flex; align-items: center; gap: 14px; }
+.sbtn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #ff6b6b; background: #fff; color: #ff6b6b; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.snum { font-size: 18px; font-weight: 600; color: #333; width: 50px; text-align: center; }
+.shopping-list { background: #fff; border-radius: 10px; overflow: hidden; }
+.list-item { display: flex; align-items: center; padding: 12px; border-bottom: 1px solid #f5f5f5; gap: 10px; }
+.list-item:last-child { border-bottom: none; }
+.list-item.checked .item-name { text-decoration: line-through; color: #bbb; }
+.list-item .item-checkbox { font-size: 18px; cursor: pointer; width: 22px; text-align: center; flex-shrink: 0; color: #666; }
+.list-item.checked .item-checkbox { color: #4caf50; }
+.list-item.checked .item-name.bought { color: #e53935; }
+.list-item.checked .item-checkbox.bought { color: #e53935; }
+.item-info { flex: 1; }
+.item-name { font-size: 14px; color: #333; font-weight: 500; }
+.item-desc { font-size: 11px; color: #999; margin-top: 2px; }
+.item-amount { font-size: 13px; color: #ff6b6b; font-weight: 600; flex-shrink: 0; margin-left: auto; }
+.reduce-tag { font-size: 10px; background: #fff3e0; color: #e65100; padding: 2px 8px; border-radius: 8px; flex-shrink: 0; }
+
+/* 家里已有 */
+.home-section { background: #e8f5e9; border-radius: 10px; padding: 12px; margin-top: 12px; }
+.home-section .section-title { color: #2e7d32; margin: 0 0 8px; font-size: 13px; }
+.home-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.home-tag { font-size: 12px; background: #fff; color: #2e7d32; padding: 4px 12px; border-radius: 14px; border: 1px solid #c8e6c9; display: flex; align-items: center; gap: 4px; }
+.home-tag .check { color: #4caf50; font-weight: 700; }
+
+/* Step 2: 厨具 */
+.cookware-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.cookware-item {
+  background: #fff; border: 2px solid #e0e0e0; border-radius: 12px;
+  padding: 16px 8px; text-align: center; cursor: pointer; transition: all 0.15s;
+}
+.cookware-item:active { transform: scale(0.96); }
+.cookware-item.selected { border-color: #ff6b6b; background: #fff5f5; }
+.cookware-item .cw-icon { font-size: 28px; display: block; margin-bottom: 6px; }
+.cookware-item .cw-name { font-size: 12px; color: #666; }
+.cookware-item.selected .cw-name { color: #ff6b6b; font-weight: 600; }
+
+/* Step 3: 备菜 */
+.prep-list { }
+.prep-item { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid #f0f0f0; }
+.prep-item:last-child { border-bottom: none; }
+.step-num { width: 28px; height: 28px; border-radius: 50%; background: #667eea; color: #fff; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.prep-content { flex: 1; }
+.prep-text { font-size: 14px; color: #333; line-height: 1.5; }
+.prep-cut-info { font-size: 12px; color: #888; margin-top: 4px; }
+
+/* Step 4: 做菜 */
+.cook-list { }
+.cook-item {
+  background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 10px;
+  position: relative; border: 1px solid #f0f0f0;
+}
+.cook-item.done { opacity: 0.6; background: #f9f9f9; }
+.cook-header { display: flex; align-items: flex-start; gap: 10px; }
+.cook-item .step-num { background: #ff6b6b; }
+.cook-body { flex: 1; }
+.cook-action { font-size: 15px; font-weight: 600; color: #1a1a1a; }
+.cook-text { font-size: 13px; color: #555; line-height: 1.5; margin-top: 4px; display: block; }
+
+/* 小常识 */
+.knowledge-box {
+  background: #e3f2fd; border-radius: 8px; padding: 8px 10px; margin-top: 8px;
+  display: flex; gap: 6px; align-items: flex-start;
+}
+.knowledge-box .k-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+.knowledge-box .k-text { font-size: 12px; color: #1565c0; line-height: 1.4; }
+
+/* 计时器 */
+.timer-box { margin-top: 10px; }
+.timer-start { display: inline-block; padding: 8px 20px; border-radius: 20px; background: #ff6b6b; color: #fff; font-size: 13px; cursor: pointer; }
+.timer-start:active { opacity: 0.8; }
+.timer-running { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #fff3e0; border-radius: 8px; }
+.timer-countdown { font-size: 22px; font-weight: 700; color: #e65100; flex: 1; font-variant-numeric: tabular-nums; }
+.timer-stop { font-size: 12px; color: #999; cursor: pointer; padding: 4px 8px; }
+
+/* 登录 */
+.login-overlay {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+  display: flex; align-items: center; justify-content: center; z-index: 100;
+}
+.login-overlay.hidden { display: none; }
+.login-box { text-align: center; padding: 40px; }
+.login-logo { font-size: 72px; margin-bottom: 16px; }
+.login-title { font-size: 28px; font-weight: 700; color: #fff; }
+.login-desc { font-size: 14px; color: rgba(255,255,255,0.8); margin-top: 8px; margin-bottom: 40px; }
+.login-btn {
+  display: block; width: 100%; padding: 14px; border: none; border-radius: 30px;
+  font-size: 16px; font-weight: 600; cursor: pointer; margin: 8px 0;
+  background: #fff; color: #ff6b6b;
+}
+.login-btn:active { opacity: 0.9; }
+.login-input {
+  display: block; width: 100%; padding: 12px 16px; border: 2px solid rgba(255,255,255,0.3);
+  border-radius: 30px; font-size: 16px; margin: 8px 0;
+  background: rgba(255,255,255,0.15); color: #fff; text-align: center; outline: none;
+}
+.login-input::placeholder { color: rgba(255,255,255,0.5); }
+
+/* 个人中心 */
+.profile-header { text-align: center; padding: 30px 0; }
+.profile-avatar { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, #ff6b6b, #ee5a24); display: flex; align-items: center; justify-content: center; font-size: 32px; margin: 0 auto 12px; color: #fff; }
+.profile-name { font-size: 22px; font-weight: 700; color: #1a1a1a; }
+.profile-badge { font-size: 12px; color: #888; margin-top: 4px; display: block; }
+.fav-count { font-size: 13px; color: #ff6b6b; font-weight: 600; }
+
+/* 爱心 */
+.heart-btn {
+  cursor: pointer; font-size: 22px; user-select: none; transition: transform 0.15s;
+}
+.heart-btn:active { transform: scale(1.2); }
+.heart-btn.liked { color: #e53935; }
+.heart-btn.normal { color: #ccc; }
+.recipe-item .heart-btn { position: absolute; right: 12px; bottom: 12px; }
+.detail-heart { font-size: 26px; cursor: pointer; margin-left: 10px; }
+.timer-done { font-size: 13px; color: #4caf50; font-weight: 600; padding: 8px 0; }
+
+/* 标记完成 */
+.done-check {
+  position: absolute; right: 12px; top: 12px;
+  width: 28px; height: 28px; border-radius: 50%; border: 2px solid #ccc;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  font-size: 14px; color: #fff; background: #fff;
+}
+.done-check.checked { background: #4caf50; border-color: #4caf50; }
+
+/* 分享 */
+.share-prompt { text-align: center; padding: 24px; margin-top: 16px; background: #e8f5e9; border-radius: 12px; font-size: 14px; color: #2e7d32; cursor: pointer; }
+
+/* 文字高亮 */
+.hl { color: #d32f2f; font-weight: 700; background: #ffebee; padding: 1px 5px; border-radius: 4px; font-style: normal; }
+.hl.time { color: #e65100; background: #fff3e0; }
+.hl.cut { color: #2e7d32; background: #e8f5e9; }
+.hl.temp { color: #1565c0; background: #e3f2fd; }
+
+/* 口味分类 */
+.flavor-section { margin-top: 24px; }
+.flavor-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.flavor-item {
+  background: #fff; border-radius: 12px; padding: 16px; text-align: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06); cursor: pointer; font-size: 16px; font-weight: 600;
+}
+.flavor-item:active { transform: scale(0.97); }
+.flavor-item.light { border-left: 4px solid #4caf50; }
+.flavor-item.heavy { border-left: 4px solid #ff6b6b; }
+.flavor-item.spicy { border-left: 4px solid #d32f2f; }
+.flavor-item.diet { border-left: 4px solid #2196f3; }
+
+/* 减脂打卡 */
+.diet-page { text-align: center; padding: 20px 0; }
+.diet-streak { font-size: 56px; font-weight: 800; color: #4caf50; }
+.diet-label { font-size: 14px; color: #666; margin-top: 4px; }
+.diet-progress { background: #e8f5e9; border-radius: 12px; padding: 16px; margin: 16px 0; }
+.diet-progress-bar { height: 8px; background: #c8e6c9; border-radius: 4px; margin-top: 10px; overflow: hidden; }
+.diet-progress-fill { height: 100%; background: #4caf50; border-radius: 4px; transition: width 0.3s; }
+.checkin-btn {
+  display: inline-block; padding: 14px 48px; border: none; border-radius: 30px;
+  font-size: 18px; font-weight: 700; cursor: pointer; margin: 16px 0;
+  background: linear-gradient(135deg, #4caf50, #2e7d32); color: #fff;
+}
+.checkin-btn.done { background: #ccc; color: #888; cursor: default; }
+.milestone-card {
+  background: linear-gradient(135deg, #fff8e1, #ffecb3); border-radius: 12px;
+  padding: 16px; margin: 12px 0; text-align: center; cursor: pointer;
+}
+.milestone-card .emoji { font-size: 32px; }
+.milestone-card .title { font-size: 16px; font-weight: 700; color: #e65100; margin-top: 4px; }
+.milestone-card .sub { font-size: 12px; color: #bf360c; margin-top: 4px; }
+
+/* 放纵餐推荐 */
+.cheat-flavor-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
+.cheat-flavor-item {
+  background: #fff; border: 2px solid #e0e0e0; border-radius: 12px;
+  padding: 16px 8px; text-align: center; cursor: pointer;
+}
+.cheat-flavor-item:active { transform: scale(0.96); }
+.cheat-flavor-item .cf-icon { font-size: 32px; display: block; margin-bottom: 4px; }
+.cheat-flavor-item .cf-name { font-size: 14px; color: #333; font-weight: 600; }
+
+/* 炉具选择（简化） */
+.stove-selector { margin-bottom: 12px; }
+.stove-options { display: flex; gap: 8px; }
+.stove-option { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid #e0e0e0; text-align: center; background: #fff; cursor: pointer; }
+.stove-option.active { border-color: #ff6b6b; background: #fff5f5; }
+.stove-option .icon { display: block; font-size: 18px; }
+.stove-option .sname { font-size: 11px; color: #666; margin-top: 2px; display: block; }
+.stove-tip { font-size: 12px; color: #e65100; background: #fff3e0; padding: 8px 12px; border-radius: 6px; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="nav-bar" id="navBar">
+    <span id="navTitle">跟着做菜</span>
+    <span class="nav-back hidden" id="navBackBtn" onclick="goBack()">←</span>
+    <span class="nav-profile hidden" id="navProfileBtn" onclick="goToProfile()" style="position:absolute;right:12px;font-size:20px;cursor:pointer;color:#666;padding:4px;top:8px">👤</span>
+  </div>
+  <div class="page-content" id="pageContent"></div>
+  <!-- 登录遮罩 -->
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-box">
+      <div class="login-logo">🍳</div>
+      <div class="login-title">跟着做菜</div>
+      <div class="login-desc">选好菜，一步步教你做</div>
+      <input class="login-input" id="nicknameInput" placeholder="输入你的昵称" maxlength="12">
+      <button class="login-btn" onclick="doLogin()">🥢 进入做菜</button>
+    </div>
+  </div>
+  <!-- 鼓励弹窗 -->
+  <div id="completeOverlay" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:200;align-items:center;justify-content:center">
+    <div style="background:#fff;border-radius:20px;padding:40px 30px;text-align:center;margin:40px;width:calc(100% - 80px);max-width:320px;box-shadow:0 10px 40px rgba(0,0,0,0.2)">
+      <div style="font-size:64px;margin-bottom:16px">🎉</div>
+      <div style="font-size:22px;font-weight:700;color:#1a1a1a">太棒了！</div>
+      <div style="font-size:14px;color:#666;margin:12px 0 24px" id="completeMsg">菜已经做好啦，你真是太厉害了！</div>
+      <button class="confirm-btn" onclick="closeCompletePopup()" style="margin-top:0">🍽️ 返回首页</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ========= 食谱数据（增强版） =========
+const RECIPES = [
+  { id:'tomato-egg', name:'番茄炒蛋', category:'daily', difficulty:1, cookTime:'15分钟', servings:'2-3人', description:'国民家常菜，酸甜开胃',
+    health:{ badFor:[], tip:'', tags:[] },
+    ingredients:[
+      {name:'番茄',perPerson:'1个'},{name:'鸡蛋',perPerson:'1个'},{name:'葱',total:'2根'},
+      {name:'盐',total:'1/2小勺'},{name:'白糖',total:'1小勺'},{name:'食用油',total:'2勺'}
+    ],
+    prepSteps:[
+      {step:1,content:'番茄洗净，顶部划十字，开水烫一下去皮切小块'},
+      {step:2,content:'鸡蛋打入碗中，加少许盐打散'},
+      {step:3,content:'葱切葱花'}
+    ],
+    cookSteps:[
+      {step:1,action:'炒鸡蛋',content:'热锅倒油，油热后倒入蛋液，中火炒至凝固盛出备用',timer:{seconds:60,label:'炒鸡蛋'},knowledge:'蛋液中加少许水打散，炒出来更嫩滑'},
+      {step:2,action:'炒番茄',content:'锅中再加少许油，倒入番茄块，中火炒出汁水',timer:{seconds:120,label:'炒出汁'}},
+      {step:3,action:'合炒',content:'倒入炒好的鸡蛋，加盐和少许糖调味，大火翻炒均匀',timer:{seconds:30,label:'翻炒'},knowledge:'加少许白糖可以中和番茄的酸味，不喜欢甜的可以不放'},
+      {step:4,action:'出锅',content:'撒上葱花，关火出锅'}
+    ], tips:'番茄去皮口感更好'},
+  { id:'braised-pork', name:'红烧肉', category:'daily', difficulty:2, cookTime:'60分钟', servings:'3-4人', description:'肥而不腻，入口即化',
+    health:{ badFor:['高血压','高血脂'], tip:'高血压、高血脂患者建议少放盐和酱油，炖煮后撇去表面浮油', tags:['少盐','少油'] },
+    ingredients:[
+      {name:'五花肉',perPerson:'250g'},{name:'姜',total:'5片'},{name:'葱',total:'2根'},
+      {name:'冰糖',total:'1小把'},{name:'生抽',total:'2勺'},{name:'老抽',total:'1勺'},
+      {name:'料酒',total:'2勺'},{name:'八角',total:'2个'},{name:'桂皮',total:'1小块'},{name:'盐',total:'1小勺'}
+    ],
+    prepSteps:[
+      {step:1,content:'五花肉切成2-3厘米见方的块'},
+      {step:2,content:'姜切片，葱切段'},
+      {step:3,content:'烧一锅开水，肉块下锅焯水2分钟，捞出沥干（冷水下锅焯血水更干净）'}
+    ],
+    cookSteps:[
+      {step:1,action:'炒糖色',content:'锅中放少许油，下冰糖，小火炒至焦糖色',timer:{seconds:90,label:'炒糖色'},knowledge:'小火慢炒，糖色变枣红色就要关火，炒过了会发苦'},
+      {step:2,action:'煸肉',content:'倒入焯好的五花肉，中火煸炒至表面微黄',timer:{seconds:120,label:'煸肉'},knowledge:'煸出多余油脂，肉吃起来不腻'},
+      {step:3,action:'加料',content:'加入姜片、葱段、八角、桂皮炒香'},
+      {step:4,action:'炖煮',content:'加入没过肉的开水，大火烧开后转小火慢炖',timer:{seconds:2400,label:'慢炖40分钟'},knowledge:'用开水炖肉更嫩，冷水会让肉质收缩变柴'},
+      {step:5,action:'收汁',content:'开大火收汁，加盐调味，汤汁浓稠即可出锅',timer:{seconds:180,label:'收汁'},knowledge:'大火收汁时不停翻动，防止粘锅糊底'}
+    ], tips:'炒糖色火要小'},
+  { id:'cola-chicken', name:'可乐鸡翅', category:'daily', difficulty:1, cookTime:'30分钟', servings:'2-3人', description:'甜甜酱香，大人小孩都爱',
+    health:{ badFor:['糖尿病'], tip:'糖尿病患者可将可乐换成无糖可乐，或减少可乐用量加些水', tags:['少糖'] },
+    ingredients:[
+      {name:'鸡中翅',perPerson:'5个'},{name:'可乐',total:'1罐(330ml)'},{name:'姜',total:'4片'},
+      {name:'生抽',total:'2勺'},{name:'老抽',total:'半勺'},{name:'料酒',total:'1勺'},{name:'白芝麻',total:'1小撮'}
+    ],
+    prepSteps:[
+      {step:1,content:'鸡翅洗净，两面各划两刀方便入味'},
+      {step:2,content:'姜切片'}
+    ],
+    cookSteps:[
+      {step:1,action:'焯水',content:'鸡翅冷水下锅，加姜片料酒，煮开撇去浮沫捞出',timer:{seconds:180,label:'焯水'},knowledge:'冷水下锅能更好去除血水，肉质不柴'},
+      {step:2,action:'煎鸡翅',content:'锅中放少许油，中火将鸡翅两面煎至金黄',timer:{seconds:180,label:'煎鸡翅'},knowledge:'煎一下锁住肉汁，后面炖煮更香'},
+      {step:3,action:'炖煮',content:'倒入可乐，加生抽老抽姜片，烧开后转中小火炖',timer:{seconds:900,label:'炖15分钟'}},
+      {step:4,action:'收汁',content:'开大火收汁，不停翻动防粘锅',timer:{seconds:180,label:'收汁'},knowledge:'可乐含糖量高，收汁时容易糊，一定要不停翻动'},
+      {step:5,action:'装盘',content:'撒上白芝麻点缀'}
+    ], tips:'收汁时多翻动'},
+  { id:'mapo-tofu', name:'麻婆豆腐', category:'daily', difficulty:2, cookTime:'20分钟', servings:'2-3人', description:'麻辣鲜香，下饭神器',
+    health:{ badFor:['高血压','胃病'], tip:'胃病患者慎食，麻辣刺激胃黏膜；高血压患者少放豆瓣酱和盐', tags:['少辣','少盐'] },
+    ingredients:[
+      {name:'嫩豆腐',total:'1块(约400g)'},{name:'猪肉末',total:'100g'},{name:'豆瓣酱',total:'1勺'},
+      {name:'花椒粒',total:'1小把'},{name:'姜',total:'3片'},{name:'蒜',total:'3瓣'},
+      {name:'葱花',total:'2根'},{name:'水淀粉',total:'3勺'}
+    ],
+    prepSteps:[
+      {step:1,content:'豆腐切成2厘米小方块'},
+      {step:2,content:'姜蒜切末'},
+      {step:3,content:'豆腐加盐焯水1分钟，捞出备用'}
+    ],
+    cookSteps:[
+      {step:1,action:'炒花椒',content:'干锅小火炒香花椒粒，盛出碾碎备用',timer:{seconds:60,label:'炒花椒'}},
+      {step:2,action:'炒肉末',content:'锅中倒油，下肉末炒至变色',timer:{seconds:60,label:'炒肉末'}},
+      {step:3,action:'炒豆瓣',content:'加入豆瓣酱、姜蒜末，小火炒出红油',timer:{seconds:60,label:'炒红油'}},
+      {step:4,action:'煮豆腐',content:'加一碗水烧开，轻轻放入豆腐块，中火煮3分钟',timer:{seconds:180,label:'煮豆腐'},knowledge:'豆腐先用盐水焯一下不容易碎，煮的时候不要大力翻动'},
+      {step:5,action:'勾芡',content:'淋入水淀粉，轻轻推动，汤汁变稠即可出锅'},
+      {step:6,action:'撒花椒',content:'撒上花椒粉和葱花'}
+    ], tips:'豆腐先用盐水焯一下不容易碎'},
+  { id:'kungpao-chicken', name:'宫保鸡丁', category:'daily', difficulty:2, cookTime:'25分钟', servings:'2-3人', description:'酸甜微辣，鸡肉嫩滑',
+    health:{ badFor:['胃病'], tip:'胃病患者可减少辣椒用量，做成少辣版', tags:['少辣'] },
+    ingredients:[
+      {name:'鸡胸肉',perPerson:'150g'},{name:'花生米',total:'50g'},{name:'干辣椒',total:'5-6个'},
+      {name:'花椒',total:'1小把'},{name:'黄瓜',total:'半根'},{name:'葱',total:'2根'},
+      {name:'姜',total:'3片'},{name:'蒜',total:'3瓣'},{name:'生抽',total:'2勺'},
+      {name:'醋',total:'1勺'},{name:'白糖',total:'1勺'},{name:'淀粉',total:'1勺'}
+    ],
+    prepSteps:[
+      {step:1,content:'鸡胸肉切丁，加少许盐、料酒、淀粉抓匀腌制10分钟'},
+      {step:2,content:'黄瓜切丁，葱切小段，姜蒜切片'},
+      {step:3,content:'调碗汁：生抽+醋+白糖+淀粉+少许水搅匀'},
+      {step:4,content:'花生米小火炒熟备用'}
+    ],
+    cookSteps:[
+      {step:1,action:'滑鸡丁',content:'锅中倒油，油温五成热时下鸡丁，滑炒至变白盛出',timer:{seconds:90,label:'滑鸡丁'},knowledge:'先滑炒盛出，后面再合炒，这样鸡丁才嫩，不会炒老'},
+      {step:2,action:'炒香料',content:'锅中留底油，下干辣椒、花椒、姜蒜炒香',timer:{seconds:30,label:'炒香料'}},
+      {step:3,action:'合炒',content:'倒入鸡丁和黄瓜丁，大火翻炒'},
+      {step:4,action:'加碗汁',content:'倒入调好的碗汁快速翻炒均匀',timer:{seconds:30,label:'翻炒'},knowledge:'碗汁提前调好，炒的时候不会手忙脚乱'},
+      {step:5,action:'加花生',content:'加入花生米和葱段，翻炒几下出锅'}
+    ], tips:'鸡丁腌一下更嫩'},
+  { id:'sour-spicy-potato', name:'酸辣土豆丝', category:'daily', difficulty:1, cookTime:'15分钟', servings:'2-3人', description:'爽脆开胃，新手必学',
+    health:{ badFor:['胃病'], tip:'胃病患者少放辣椒和醋，减少对胃的刺激', tags:['少辣'] },
+    ingredients:[
+      {name:'土豆',perPerson:'1个'},{name:'干辣椒',total:'3-4个'},{name:'花椒',total:'1小勺'},
+      {name:'醋',total:'2勺'},{name:'盐',total:'1小勺'},{name:'青椒',total:'半个'}
+    ],
+    prepSteps:[
+      {step:1,content:'土豆去皮切细丝'},
+      {step:2,content:'土豆丝泡清水洗去淀粉，换水2-3次'},
+      {step:3,content:'青椒切丝，干辣椒剪段'}
+    ],
+    cookSteps:[
+      {step:1,action:'爆香',content:'热锅倒油，下花椒和干辣椒小火炒香',timer:{seconds:30,label:'爆香'}},
+      {step:2,action:'炒土豆丝',content:'沥干土豆丝，大火快速翻炒',timer:{seconds:60,label:'快炒'},knowledge:'全程大火爆炒，炒久了就不脆了'},
+      {step:3,action:'调味',content:'加醋、盐和青椒丝继续翻炒',timer:{seconds:60,label:'调味'},knowledge:'醋早放更脆，能保持土豆丝的爽脆口感'},
+      {step:4,action:'出锅',content:'断生即可出锅'}
+    ], tips:'土豆丝多洗几遍去淀粉才脆'},
+  { id:'egg-fried-rice', name:'蛋炒饭', category:'daily', difficulty:1, cookTime:'10分钟', servings:'1-2人', description:'最简单的美味',
+    health:{ badFor:[], tip:'', tags:[] },
+    ingredients:[
+      {name:'隔夜米饭',total:'2碗'},{name:'鸡蛋',total:'2个'},{name:'葱',total:'2根'},
+      {name:'盐',total:'1小勺'},{name:'火腿肠',total:'1根(可选)'}
+    ],
+    prepSteps:[
+      {step:1,content:'鸡蛋打散加少许盐'},{step:2,content:'葱切葱花，火腿肠切丁'},{step:3,content:'米饭用勺子打散'}
+    ],
+    cookSteps:[
+      {step:1,action:'炒蛋',content:'热锅倒油，倒入蛋液快速划散',timer:{seconds:30,label:'炒蛋'}},
+      {step:2,action:'加米饭',content:'蛋液未完全凝固时倒入米饭，快速翻炒',timer:{seconds:120,label:'翻炒'},knowledge:'蛋液还没完全凝固时下饭，才能炒出"金包银"，每粒米都裹上蛋液'},
+      {step:3,action:'加料',content:'加入火腿肠丁翻炒，加盐调味'},
+      {step:4,action:'出锅',content:'撒葱花，翻炒几下出锅'}
+    ], tips:'用隔夜饭，蛋液未全凝固时下饭'},
+  // 宝宝辅食
+  { id:'pumpkin-mash', name:'南瓜泥', category:'baby', difficulty:1, cookTime:'20分钟', servings:'1份', age:'6个月+', description:'香甜软糯，宝宝第一口辅食',
+    health:{ badFor:['糖尿病'], tip:'糖尿病患者可少量食用，南瓜本身含糖', tags:['低糖'] },
+    ingredients:[{name:'南瓜',total:'200g'},{name:'温水',total:'30ml'}],
+    prepSteps:[{step:1,content:'南瓜去皮去籽，切小块'}],
+    cookSteps:[
+      {step:1,action:'蒸南瓜',content:'南瓜块上锅蒸',timer:{seconds:900,label:'蒸15分钟'}},
+      {step:2,action:'研磨',content:'蒸好的南瓜用勺子压成泥，太稠可加温水调匀'},
+      {step:3,action:'试温',content:'滴在手背试温，不烫即可喂食'}
+    ], tips:'选老南瓜更甜，不加糖'},
+  { id:'carrot-egg-steam', name:'胡萝卜蒸蛋', category:'baby', difficulty:1, cookTime:'15分钟', servings:'1份', age:'8个月+', description:'嫩滑如布丁',
+    health:{ badFor:[], tip:'', tags:[] },
+    ingredients:[{name:'鸡蛋',total:'1个'},{name:'胡萝卜',total:'一小段'},{name:'温水',total:'约50ml'}],
+    prepSteps:[
+      {step:1,content:'胡萝卜去皮切薄片，上锅蒸熟'},
+      {step:2,content:'胡萝卜加少许水打成泥'},
+      {step:3,content:'鸡蛋打散，加入胡萝卜泥和温水搅匀，过滤掉泡沫'}
+    ],
+    cookSteps:[
+      {step:1,action:'蒸蛋',content:'蛋液盖上保鲜膜扎孔，水开后上锅蒸',timer:{seconds:480,label:'蒸8分钟'},knowledge:'蛋液过滤后更嫩；用温水蒸出来更滑'},
+      {step:2,action:'出锅',content:'关火焖2分钟取出，放温即可'}
+    ], tips:'蛋液过滤后更嫩'},
+  { id:'minced-pork-porridge', name:'肉末粥', category:'baby', difficulty:1, cookTime:'40分钟', servings:'1-2份', age:'8个月+', description:'软烂好消化',
+    health:{ badFor:[], tip:'', tags:[] },
+    ingredients:[{name:'大米',total:'30g'},{name:'猪里脊',total:'30g'},{name:'姜',total:'1片'},{name:'青菜叶',total:'2片'}],
+    prepSteps:[{step:1,content:'大米淘洗浸泡20分钟'},{step:2,content:'猪里脊剁成肉末'},{step:3,content:'青菜叶切碎'}],
+    cookSteps:[
+      {step:1,action:'煮粥',content:'大米加足量水，大火烧开转小火慢熬',timer:{seconds:1800,label:'熬粥30分钟'}},
+      {step:2,action:'加肉末',content:'粥煮到软烂后加入肉末搅散，中火煮5分钟',timer:{seconds:300,label:'煮肉末'}},
+      {step:3,action:'加青菜',content:'加入青菜碎，煮1分钟关火'},
+      {step:4,action:'放温',content:'搅拌放温后喂食'}
+    ], tips:'粥要煮到看不到完整米粒'},
+  { id:'steamed-cod', name:'清蒸鳕鱼', category:'baby', difficulty:2, cookTime:'15分钟', servings:'1份', age:'10个月+', description:'刺少肉嫩DHA丰富',
+    health:{ badFor:[], tip:'', tags:[] },
+    ingredients:[{name:'鳕鱼',total:'1小块(约80g)'},{name:'姜',total:'2片'},{name:'葱',total:'1小段'}],
+    prepSteps:[{step:1,content:'鳕鱼解冻洗净，检查是否有刺'},{step:2,content:'姜切片，葱切丝'},{step:3,content:'盘底铺姜片，放上鳕鱼，鱼上放葱丝'}],
+    cookSteps:[
+      {step:1,action:'蒸鱼',content:'水开后放入鳕鱼，大火蒸',timer:{seconds:480,label:'蒸8分钟'},knowledge:'蒸的时间不要过长，肉会老；蒸出来的水要倒掉去腥'},
+      {step:2,action:'出锅',content:'倒掉盘中水，去掉姜葱'},
+      {step:3,action:'碾碎',content:'用筷子将鱼肉碾碎，检查没有刺，放温喂食'}
+    ], tips:'蒸的时间不要过长'},
+  { id:'banana-pancake', name:'香蕉松饼', category:'baby', difficulty:1, cookTime:'20分钟', servings:'3-4块', age:'10个月+', description:'无糖无油，天然甜味',
+    health:{ badFor:[], tip:'', tags:[] },
+    ingredients:[{name:'熟香蕉',total:'1根'},{name:'鸡蛋',total:'1个'},{name:'低筋面粉',total:'2勺(约30g)'}],
+    prepSteps:[{step:1,content:'香蕉用勺子压成泥'},{step:2,content:'加入鸡蛋搅匀'},{step:3,content:'筛入面粉，搅拌成无颗粒的面糊'}],
+    cookSteps:[
+      {step:1,action:'煎松饼',content:'不粘锅小火加热，舀一勺面糊倒入锅中自然摊开',timer:{seconds:90,label:'小火煎'},knowledge:'全程小火，不然表面糊了里面还没熟'},
+      {step:2,action:'翻面',content:'表面冒泡时翻面，再煎1分钟',timer:{seconds:60,label:'煎另一面'}},
+      {step:3,action:'重复',content:'重复做完所有面糊，放至温热即可给宝宝抓着吃'}
+    ], tips:'香蕉要选熟透的'},
+  // 地域菜系
+  { id:'boiled-fish', name:'水煮鱼', category:'region', region:'川菜', difficulty:3, cookTime:'40分钟', servings:'3-4人', description:'麻辣过瘾，宴客硬菜',
+    health:{ badFor:['高血压','胃病','痛风'], tip:'麻辣底料高油高盐，高血压患者少喝汤；痛风患者慎食', tags:['少油','少盐'] },
+    ingredients:[
+      {name:'草鱼',total:'1条(约2斤)'},{name:'豆芽',total:'200g'},{name:'干辣椒',total:'一把'},
+      {name:'花椒',total:'一大把'},{name:'豆瓣酱',total:'2勺'},{name:'姜',total:'5片'},
+      {name:'蒜',total:'5瓣'},{name:'淀粉',total:'2勺'},{name:'料酒',total:'2勺'},{name:'盐',total:'2小勺'}
+    ],
+    prepSteps:[
+      {step:1,content:'草鱼片成鱼片，鱼骨剁块'},
+      {step:2,content:'鱼片加料酒、盐、淀粉抓匀腌制15分钟'},
+      {step:3,content:'姜蒜切片，干辣椒剪段'}
+    ],
+    cookSteps:[
+      {step:1,action:'炒底料',content:'锅中倒油，下豆瓣酱姜蒜小火炒出红油',timer:{seconds:60,label:'炒底料'}},
+      {step:2,action:'煮汤',content:'加水烧开，下鱼骨煮5分钟',timer:{seconds:300,label:'煮鱼骨'}},
+      {step:3,action:'烫豆芽',content:'下豆芽烫熟捞出放大碗底'},
+      {step:4,action:'滑鱼片',content:'汤中逐片下鱼片，大火煮至变白',timer:{seconds:120,label:'煮鱼片'},knowledge:'鱼片不要煮太久，变白就熟了，煮老了口感发柴'},
+      {step:5,action:'泼油',content:'鱼片捞出放大碗，撒干辣椒花椒，热油泼上即可'}
+    ], tips:'鱼片不要煮太久'},
+  { id:'white-cut-chicken', name:'白切鸡', category:'region', region:'粤菜', difficulty:3, cookTime:'50分钟', servings:'3-4人', description:'原汁原味，皮爽肉滑',
+    health:{ badFor:[], tip:'', tags:[] },
+    ingredients:[
+      {name:'三黄鸡',total:'1只(约2斤)'},{name:'姜',total:'1大块'},{name:'葱',total:'3根'},
+      {name:'料酒',total:'3勺'},{name:'冰水',total:'一大盆'}
+    ],
+    prepSteps:[
+      {step:1,content:'鸡清洗干净，姜切片，葱打结'},
+      {step:2,content:'准备一盆冰水（加冰块）'}
+    ],
+    cookSteps:[
+      {step:1,action:'煮鸡',content:'水烧开加姜葱料酒，手提鸡头将鸡放入开水中烫10秒提起，重复3次',knowledge:'重复烫三次让鸡皮收紧，后面煮的时候皮不破'},
+      {step:2,action:'浸煮',content:'整鸡放入锅中，小火保持微开不沸腾，浸煮',timer:{seconds:1200,label:'浸煮20分钟'},knowledge:'浸煮时水不能沸腾，用最小火，这样鸡肉才嫩'},
+      {step:3,action:'冰镇',content:'捞出立即放入冰水中浸泡至完全冷却',timer:{seconds:300,label:'冰镇5分钟'},knowledge:'冰镇让鸡皮更脆，口感更好'},
+      {step:4,action:'斩件',content:'取出擦干水分，斩块装盘'}
+    ], tips:'浸煮时水不能沸腾'}
+]
+
+const CATEGORIES = [
+  { id:'daily', name:'家常菜', icon:'🍳', desc:'每天吃得起的家常美味' },
+  { id:'baby', name:'宝宝辅食', icon:'👶', desc:'营养健康，宝宝爱吃' },
+  { id:'region', name:'地域菜系', icon:'🌶️', desc:'川菜、粤菜、江浙菜…各地名菜' }
+]
+
+const REGIONS = ['川菜', '粤菜', '江浙菜', '湘菜', '东北菜']
+
+CATEGORIES.forEach(c => c.count = RECIPES.filter(r => r.category === c.id).length)
+
+// ========= 厨具数据 =========
+const ALL_COOKWARE = [
+  // 锅类
+  { id:'wok', name:'炒锅', icon:'🍳', type:'pot' },
+  { id:'pot', name:'汤锅', icon:'🥘', type:'pot' },
+  { id:'steamer', name:'蒸锅', icon:'♨️', type:'pot' },
+  { id:'nonstick', name:'不粘锅', icon:'🫓', type:'pot' },
+  { id:'rice-cooker', name:'电饭煲', icon:'🍚', type:'pot' },
+  // 铲勺类
+  { id:'spatula', name:'铲子', icon:'🥄', type:'tool' },
+  { id:'ladle', name:'汤勺', icon:'🥄', type:'tool' }
+]
+
+const COOKWARE_TYPE_NAMES = { pot: '锅类', tool: '铲/勺类' }
+
+const RECIPE_COOKWARE = {
+  'tomato-egg': ['wok','spatula','ladle'],
+  'braised-pork': ['wok','pot','spatula','ladle'],
+  'cola-chicken': ['wok','spatula','ladle'],
+  'mapo-tofu': ['wok','spatula','ladle'],
+  'kungpao-chicken': ['wok','spatula','ladle'],
+  'sour-spicy-potato': ['wok','spatula','ladle'],
+  'egg-fried-rice': ['wok','spatula','ladle'],
+  'pumpkin-mash': ['steamer','spatula','ladle'],
+  'carrot-egg-steam': ['steamer','spatula','ladle'],
+  'minced-pork-porridge': ['pot','spatula','ladle'],
+  'steamed-cod': ['steamer','spatula','ladle'],
+  'banana-pancake': ['nonstick','spatula','ladle'],
+  'boiled-fish': ['wok','pot','spatula','ladle'],
+  'white-cut-chicken': ['pot','spatula','ladle']
+}
+
+// ========= 家里常备调料 =========
+const HOME_STAPLES = ['盐','白糖','冰糖','生抽','老抽','醋','料酒','食用油','葱','姜','蒜','花椒','干辣椒','淀粉','八角','桂皮','白芝麻','豆瓣酱','豆豉','番茄酱','葱花']
+
+// ========= 口味分类映射 =========
+const DIET_TYPE_MAP = {
+  'tomato-egg': ['light','diet'], 'braised-pork': ['heavy'], 'cola-chicken': ['light'],
+  'mapo-tofu': ['spicy','heavy'], 'kungpao-chicken': ['spicy'], 'sour-spicy-potato': ['spicy','light'],
+  'egg-fried-rice': ['light'], 'pumpkin-mash': ['light','diet'], 'carrot-egg-steam': ['light','diet'],
+  'minced-pork-porridge': ['light','diet'], 'steamed-cod': ['light','diet'],
+  'banana-pancake': ['light','diet'], 'boiled-fish': ['spicy','heavy'], 'white-cut-chicken': ['light','diet']
+}
+const DIET_TYPE_NAMES = { light:'🥗 清淡饮食', heavy:'🔥 重口味', spicy:'🌶️ 麻辣', diet:'💪 减脂餐' }
+
+// ========= 减脂餐打卡数据 =========
+function getDietData() {
+  try { const raw = localStorage.getItem('dietCheckin'); if (raw) return JSON.parse(raw) } catch(e) {}
+  return { streak:0, totalDays:0, lastDate:'', history:[] }
+}
+function saveDietData(d) { localStorage.setItem('dietCheckin', JSON.stringify(d)) }
+function getMilestone(total) {
+  if (total >= 30) return 30; if (total >= 21) return 21
+  if (total >= 14) return 14; if (total >= 7) return 7; return 0
+}
+function getFlavorName(type) { return DIET_TYPE_NAMES[type] || type }
+
+// ========= 状态管理 =========
+let currentPage = 'home'
+let currentCatId = null
+let currentDifficulty = 0
+let currentRegion = ''
+let currentFlavorType = ''
+let currentRecipe = null
+let currentStep = 1
+let servings = 2
+let freeCount = 3
+let checkedItems = {}
+let homeItems = {}
+let selectedCookware = []
+let timerInterval = null
+let cookStepDone = {}
+let recipeListScrollPos = 0
+
+// ========= 导航 =========
+function render(page) {
+  currentPage = page
+  const titles = { home:'跟着做菜', list:'', detail:currentRecipe?.name||'菜谱详情', diet:'💪 减脂餐打卡', cheat:'🎉 放纵餐推荐', profile:'👤 个人中心', flavors:'🎯 按口味选菜' }
+  document.getElementById('navBackBtn').classList.toggle('hidden', page === 'home')
+  document.getElementById('navTitle').textContent = titles[page] || '跟着做菜'
+  const container = document.getElementById('pageContent')
+  if (page === 'home') renderHome(container)
+  else if (page === 'list') renderList(container)
+  else if (page === 'detail') renderDetail(container)
+  else if (page === 'diet') renderDiet(container)
+  else if (page === 'cheat') renderCheat(container)
+  else if (page === 'profile') renderProfile(container)
+  else if (page === 'flavors') renderFlavors(container)
+  requestAnimationFrame(() => animateIn(container))
+}
+
+// ========= 滑入动画 =========
+function animateIn(container) {
+  const items = container.querySelectorAll(
+    '.page-title, .page-desc, .header > *, .count-card, .ad-banner, ' +
+    '.cat-item, .recipe-item, .flavor-item, .cookware-item, .list-item, ' +
+    '.prep-item, .cook-item, .region-item, .filter-item, .stove-option, ' +
+    '.checkin-btn, .milestone-card, .cheat-flavor-item, ' +
+    '.step-indicator, .servings-control, .confirm-btn, .back-btn, ' +
+    '.health-card, .profile-header, .section-title, .section-label, ' +
+    '.recipe-title, .recipe-meta, .diet-streak, .home-section, ' +
+    '.prep-item, .step-dot, .step-labels, .diet-progress'
+  )
+  items.forEach((el, i) => {
+    el.animate([
+      { opacity: 0, transform: 'translateY(30px)' },
+      { opacity: 1, transform: 'translateY(0)' }
+    ], {
+      duration: 400,
+      delay: i * 55,
+      easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+      fill: 'forwards'
+    })
+  })
+}
+
+function getCatName() {
+  if (currentFlavorType) return getFlavorName(currentFlavorType)
+  const cat = CATEGORIES.find(c => c.id === currentCatId)
+  return cat ? cat.name : ''
+}
+
+function goBack() {
+  if (currentPage === 'detail' || currentPage === 'cheat') {
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null }
+    render('list')
+  } else if (currentPage === 'diet' || currentPage === 'profile' || currentPage === 'flavors') {
+    render('home')
+  } else if (currentPage === 'list') {
+    currentFlavorType = ''
+    render('home')
+  }
+}
+
+// ========= 首页 =========
+function renderHome(container) {
+  container.innerHTML = `
+    <div class="header"><h1>🍳 跟着做菜</h1><p>选好菜，一步步教你做</p></div>
+    <div class="count-card"><div class="label">今日免费剩余</div><div class="num" id="freeCountNum">${freeCount}次</div></div>
+    <div class="ad-banner" onclick="alert('看广告可获取更多次数')">📺 看视频广告解锁更多次数</div>
+    <div class="cat-list">
+      ${CATEGORIES.map(c => `
+        <div class="cat-item" onclick="goToList('${c.id}')">
+          <div class="cat-icon">${c.icon}</div>
+          <div class="cat-info"><div class="cat-name">${c.name}</div><div class="cat-desc">${c.desc}</div></div>
+          <div class="cat-count">${c.count}道</div>
+        </div>
+      `).join('')}
+    </div>
+    <!-- 按口味选菜 -->
+    <div class="cat-item" onclick="goToFlavors()" style="background:linear-gradient(135deg,#f3e5f5,#e1bee7)">
+      <div class="cat-icon" style="background:linear-gradient(135deg,#ce93d8,#ab47bc);font-size:24px">🎯</div>
+      <div class="cat-info"><div class="cat-name">按口味选菜</div><div class="cat-desc">清淡、重口、麻辣、减脂</div></div>
+      <div class="cat-count" style="color:#9c27b0">4种</div>
+    </div>
+  `
+}
+
+function goToList(catId) {
+  currentCatId = catId
+  currentDifficulty = 0
+  currentRegion = ''
+  currentFlavorType = ''
+  render('list')
+}
+
+function goToFlavor(type) {
+  currentFlavorType = type
+  currentCatId = ''
+  currentDifficulty = 0
+  currentRegion = ''
+  render('list')
+}
+
+function goToDiet() {
+  render('diet')
+}
+
+function goToFlavors() {
+  render('flavors')
+}
+
+function renderFlavors(container) {
+  container.innerHTML = `
+    <div class="page-title">🎯 按口味选菜</div>
+    <div class="page-desc">选你喜欢的口味，推荐适合的菜谱</div>
+    <div class="flavor-grid" style="margin-top:20px">
+      <div class="flavor-item light" onclick="goToFlavor('light')" style="padding:24px;font-size:18px;font-weight:600">🥗 清淡饮食</div>
+      <div class="flavor-item heavy" onclick="goToFlavor('heavy')" style="padding:24px;font-size:18px;font-weight:600">🔥 重口味</div>
+      <div class="flavor-item spicy" onclick="goToFlavor('spicy')" style="padding:24px;font-size:18px;font-weight:600">🌶️ 麻辣</div>
+      <div class="flavor-item diet" onclick="goToDiet()" style="padding:24px;font-size:18px;font-weight:600">💪 减脂餐</div>
+    </div>
+  `
+}
+
+// ========= 列表页 =========
+function renderList(container) {
+  let title = '', desc = ''
+  let filtered = []
+  if (currentFlavorType) {
+    title = getFlavorName(currentFlavorType)
+    desc = '按口味筛选的菜谱'
+    filtered = RECIPES.filter(r => {
+      const types = DIET_TYPE_MAP[r.id] || []
+      return types.includes(currentFlavorType)
+    })
+  } else {
+    const cat = CATEGORIES.find(c => c.id === currentCatId)
+    title = cat?.name || ''
+    desc = cat?.desc || ''
+    filtered = RECIPES.filter(r => r.category === currentCatId)
+  }
+  if (currentDifficulty > 0) filtered = filtered.filter(r => r.difficulty === currentDifficulty)
+  if (currentRegion) filtered = filtered.filter(r => r.region === currentRegion)
+  const diffs = ['全部', '简单', '中等', '挑战']
+  const isRegion = currentCatId === 'region'
+
+  container.innerHTML = `
+    <div class="page-title">${title}</div>
+    <div class="page-desc">${desc}</div>
+    ${isRegion ? `
+    <div class="region-bar">
+      <span class="region-item ${currentRegion===''?'active':''}" onclick="setRegion('')">全部</span>
+      ${REGIONS.map(r => `<span class="region-item ${currentRegion===r?'active':''}" onclick="setRegion('${r}')">${r}</span>`).join('')}
+    </div>` : ''}
+    <div class="filter-bar">
+      ${diffs.map((d, i) => `<span class="filter-item ${currentDifficulty===i?'active':''}" onclick="setFilter(${i})">${d}</span>`).join('')}
+    </div>
+    <div class="recipe-list">
+      ${filtered.map(r => {
+        const healthTags = (r.health && r.health.badFor.length) ? r.health.badFor.map(d => `<span class="tag health">⚠️ ${d}</span>`).join('') : ''
+        return `
+        <div class="recipe-item" onclick="goToDetail('${r.id}')">
+          <div class="recipe-info">
+            <div class="recipe-name">${r.name}</div>
+            <div class="recipe-desc">${r.description}</div>
+            <div class="recipe-tags">
+              <span class="tag time">⏱ ${r.cookTime}</span>
+              <span class="tag difficulty">${diffs[r.difficulty]}</span>
+              ${r.age ? `<span class="tag age">${r.age}</span>` : ''}
+              ${r.region ? `<span class="tag time">${r.region}</span>` : ''}
+              ${healthTags}
+            </div>
+          </div>
+          <span class="heart-btn ${isFav(r.id)?'liked':'normal'}" onclick="event.stopPropagation();toggleFavBtn('${r.id}')">${isFav(r.id)?'♥':'♡'}</span>
+        </div>`
+      }).join('')}
+      ${filtered.length === 0 ? '<p style="text-align:center;color:#999;padding:40px">没有符合条件的菜谱</p>' : ''}
+    </div>
+  `
+}
+
+function setFilter(level) { currentDifficulty = level; render('list') }
+function setRegion(region) { currentRegion = region; render('list') }
+
+function goToDetail(id) {
+  currentRecipe = RECIPES.find(r => r.id === id)
+  if (!currentRecipe) return
+  currentStep = 1; servings = 2
+  checkedItems = {}; homeItems = {}; selectedCookware = []; cookStepDone = {}
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null }
+  // Init cookware selection
+  const cw = RECIPE_COOKWARE[id] || []
+  selectedCookware = [...cw]
+  // 扣次数
+  if (freeCount > 0) freeCount--
+  render('detail')
+}
+
+// ========= 获取分类专属描述 =========
+function getDisplayDesc(r) {
+  if (currentFlavorType && r.catDesc && r.catDesc[currentFlavorType]) {
+    return r.catDesc[currentFlavorType]
+  }
+  if (currentCatId && r.catDesc && r.catDesc[currentCatId]) {
+    return r.catDesc[currentCatId]
+  }
+  return r.description
+}
+
+// ========= 工具 =========
+function scaleAmount(total, n) {
+  if (!total) return ''
+  if (/^(适量|少许|若干)$/.test(total)) return total
+  const factor = n / 2
+  let num = 0, rest = total
+  if (/^半/.test(total)) {
+    num = 0.5
+    rest = total.replace(/^半\s*/, '')
+  } else {
+    const m = total.match(/^([\d.]+)\s*(.*)/)
+    if (!m) return total
+    num = parseFloat(m[1])
+    rest = m[2]
+  }
+  const scaled = Math.round(num * factor * 10) / 10
+  const emb = rest.match(/约(\d+)([g斤毫升])/)
+  if (emb) {
+    const newEmb = Math.round(parseFloat(emb[1]) * factor)
+    rest = rest.replace(emb[0], '约' + newEmb + emb[2])
+  }
+  if (scaled < 1 && num >= 1) {
+    if (Math.abs(scaled - 0.5) < 0.01) return '半' + rest
+    return scaled + rest
+  }
+  if (scaled < 1 && num === 0.5) return '半' + rest
+  return scaled + rest
+}
+
+function calcShoppingList(ingredients, n) {
+  return ingredients.map(item => {
+    let amount
+    if (item.perPerson) {
+      const num = parseFloat(item.perPerson)
+      const unit = item.perPerson.replace(/[\d.]/g, '')
+      if (num * n >= 1000 && unit.includes('g')) amount = (num * n / 1000) + '斤'
+      else amount = (num * n) + unit
+    } else if (item.total) {
+      amount = scaleAmount(item.total, n)
+    } else {
+      amount = ''
+    }
+    return { name: item.name, amount }
+  })
+}
+
+function isHomeStaple(name) {
+  return HOME_STAPLES.some(s => name.includes(s))
+}
+
+function formatTime(seconds) {
+  const m = Math.floor(seconds / 60)
+  const s = seconds % 60
+  if (m > 0) return m + '分' + (s > 0 ? s + '秒' : '')
+  return s + '秒'
+}
+
+// ========= 文字高亮 =========
+function highlightStepText(text) {
+  let h = text
+  // 高亮数字+单位（厘米/毫米/分钟/秒/斤/g/勺/个/根/片/瓣/把/块/段/碗）
+  h = h.replace(/(\d+)[-~](\d+)\s*(厘米|毫米|分钟|秒)/g, '<span class="hl">$1~$2$3</span>')
+  h = h.replace(/(\d+)\s*(厘米|毫米|分钟|秒|斤|克|毫升|勺|个|根|片|瓣|把|块|段|碗|大碗)/g, '<span class="hl">$1$2</span>')
+  // 高亮火候
+  h = h.replace(/([小中大])(火)/g, '<span class="hl temp">$1$2</span>')
+  // 高亮切法
+  h = h.replace(/(切[块片丝丁段薄])/g, '<span class="hl cut">$1</span>')
+  // 高亮烹饪技法
+  const techs = ['焯水', '翻炒', '煸炒', '爆炒', '慢炖', '收汁', '勾芡', '冰镇', '腌制', '滑炒']
+  techs.forEach(t => { h = h.replace(new RegExp(t, 'g'), '<span class="hl time">' + t + '</span>') })
+  return h
+}
+
+// ========= 4步向导渲染 =========
+function renderDetail(container) {
+  const r = currentRecipe
+  if (!r) return
+  const hasHealth = r.health && r.health.badFor && r.health.badFor.length > 0
+  const diffs = ['', '简单', '中等', '挑战']
+  const stepNames = ['买菜', '备菜', '厨具', '做菜']
+
+  container.innerHTML = `
+    <!-- 菜名 & 信息 -->
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+      <div class="recipe-title" style="margin-bottom:0">${r.name}</div>
+      <span class="heart-btn ${isFav(r.id)?'liked':'normal'} detail-heart" onclick="event.stopPropagation();toggleFavBtn('${r.id}')">${isFav(r.id)?'♥':'♡'}</span>
+    </div>
+    <div class="recipe-meta">
+      <span class="meta-item">⏱ ${r.cookTime}</span>
+      <span class="meta-item">${diffs[r.difficulty]}</span>
+      <span class="meta-item">👥 ${r.servings}</span>
+      ${r.age ? `<span class="meta-item age">${r.age}</span>` : ''}
+    </div>
+
+    <!-- 分类介绍 -->
+    <div style="font-size:13px;color:#666;line-height:1.6;margin-bottom:14px;padding:12px;background:#f9f9f9;border-radius:10px">${getDisplayDesc(r)}</div>
+
+    <!-- 图片 -->
+    <!-- 图片已移除 -->
+
+    <!-- 健康提示 -->
+    ${hasHealth ? `
+    <div class="health-card">
+      <span class="health-icon">⚠️</span>
+      <div>
+        <div class="health-title">健康提示</div>
+        <div class="health-text">${r.health.tip || '以下人群建议谨慎食用'}</div>
+        <div class="health-tags">${r.health.badFor.map(d => `<span class="health-tag">${d}慎食</span>`).join('')}</div>
+      </div>
+    </div>` : ''}
+
+    <!-- 向导指示器 -->
+    <div class="wizard">
+      <div class="step-indicator">
+        ${[1,2,3,4].map(i => {
+          if (i > 1) return `<div class="step-line ${i<=currentStep?'done':''}"></div><div class="step-dot ${i===currentStep?'active':i<currentStep?'done':''}">${i<currentStep?'✓':i}</div>`
+          return `<div class="step-dot ${i===currentStep?'active':i<currentStep?'done':''}">${i<currentStep?'✓':i}</div>`
+        }).join('')}
+      </div>
+      <div class="step-labels">
+        ${stepNames.map((n,i) => `<span class="${i+1===currentStep?'sl-active':i+1<currentStep?'sl-done':''}">${[,'🛒','✂️','🔪','🍳'][i+1]} ${n}</span>`).join('')}
+      </div>
+
+      <!-- Step 内容 -->
+      <div class="step-body">
+        ${currentStep === 1 ? renderStep1(r) : currentStep === 2 ? renderStep3(r) : currentStep === 3 ? renderStep2(r) : renderStep4(r)}
+      </div>
+    </div>
+  `
+  document.getElementById('navBackBtn').classList.remove('hidden')
+}
+
+function goToStep(step) {
+  currentStep = step
+  renderDetail(document.getElementById('pageContent'))
+}
+
+// ===== Step 1: 买菜 =====
+function renderStep1(r) {
+  const list = calcShoppingList(r.ingredients, servings)
+
+  const homeMarked = list.filter((_, i) => homeItems['item_'+i])
+  const buyList = list.filter((_, i) => !homeItems['item_'+i])
+
+  return `
+    <div class="servings-control">
+      <span style="font-size:14px;font-weight:600;color:#333">👥 几人吃？</span>
+      <div class="servings-btns">
+        <button class="sbtn" onclick="servings=Math.max(1,servings-1);goToStep(1)">−</button>
+        <span class="snum">${servings}人</span>
+        <button class="sbtn" onclick="servings=Math.min(10,servings+1);goToStep(1)">+</button>
+      </div>
+    </div>
+
+    <p style="font-size:12px;color:#999;margin-bottom:12px">👆 点击食材「家里有→」标记已有的；点击食材名标记已购买的</p>
+
+    <div class="section-title">🛒 需要买</div>
+    <div class="shopping-list">
+      ${buyList.map((item,i) => {
+        const origIdx = list.indexOf(item)
+        const bought = checkedItems['item_'+origIdx]
+        return `
+        <div class="list-item ${bought?'checked':''}" style="cursor:pointer">
+          <span class="item-checkbox ${bought?'bought':''}" onclick="toggleBought(${origIdx})">${bought?'☑':'☐'}</span>
+          <span class="item-name ${bought?'bought':''}" onclick="toggleBought(${origIdx})">${item.name}</span>
+          <span class="item-amount">${item.amount}</span>
+          <span style="font-size:11px;color:#4caf50;flex-shrink:0;cursor:pointer" onclick="event.stopPropagation();toggleHomeItem(${origIdx})">家里有→</span>
+        </div>`
+      }).join('')}
+      ${buyList.length === 0 ? '<div style="text-align:center;padding:20px;color:#4caf50;font-size:14px">✅ 所有食材家里都有，直接备菜吧！</div>' : ''}
+    </div>
+
+    ${homeMarked.length > 0 ? `
+    <div class="home-section">
+      <div class="section-title">🏠 家里已有</div>
+      <div class="home-tags">
+        ${homeMarked.map((item) => {
+          const origIdx = list.indexOf(item)
+          return `<span class="home-tag" onclick="toggleHomeItem(${origIdx})" style="cursor:pointer">
+            <span class="check">✓</span> ${item.name} <span style="font-size:10px;color:#999;margin-left:4px">×</span>
+          </span>`
+        }).join('')}
+      </div>
+    </div>` : ''}
+
+    <button class="confirm-btn" onclick="confirmStep1()">确认买菜清单 ✓</button>
+  `
+}
+
+function toggleBought(idx) {
+  checkedItems['item_'+idx] = !checkedItems['item_'+idx]
+  goToStep(1)
+}
+
+function toggleHomeItem(idx) {
+  const wasHome = homeItems['item_'+idx]
+  homeItems['item_'+idx] = !wasHome
+  if (!wasHome) delete checkedItems['item_'+idx]
+  goToStep(1)
+}
+
+function confirmStep1() {
+  currentStep = 2
+  renderDetail(document.getElementById('pageContent'))
+}
+
+// ===== Step 3: 选厨具 =====
+function renderStep2(r) {
+  const relevant = ALL_COOKWARE.filter(cw => (RECIPE_COOKWARE[r.id] || []).includes(cw.id))
+  const potItems = relevant.filter(cw => cw.type === 'pot')
+  const toolItems = relevant.filter(cw => cw.type === 'tool')
+  return `
+    <div class="section-title">🔪 做这道菜需要的厨具</div>
+    <p style="font-size:12px;color:#999;margin-bottom:12px">以下是为「${r.name}」推荐的厨具</p>
+
+    ${potItems.length > 0 ? `
+    <div style="font-size:13px;font-weight:600;color:#666;margin:8px 0 6px">锅具</div>
+    <div class="cookware-grid">
+      ${potItems.map(cw => `
+        <div class="cookware-item" style="cursor:default">
+          <span class="cw-icon">${cw.icon}</span>
+          <span class="cw-name">${cw.name}</span>
+        </div>`
+      ).join('')}
+    </div>` : ''}
+
+    ${toolItems.length > 0 ? `
+    <div style="font-size:13px;font-weight:600;color:#666;margin:16px 0 6px">铲/勺</div>
+    <div class="cookware-grid">
+      ${toolItems.map(cw => `
+        <div class="cookware-item" style="cursor:default">
+          <span class="cw-icon">${cw.icon}</span>
+          <span class="cw-name">${cw.name}</span>
+        </div>`
+      ).join('')}
+    </div>` : ''}
+
+    <button class="confirm-btn" onclick="confirmStep2()">厨具已准备好 ✓</button>
+    <button class="back-btn" onclick="goToStep(2)">← 上一步</button>
+  `
+}
+
+function confirmStep2() {
+  currentStep = 4
+  renderDetail(document.getElementById('pageContent'))
+}
+
+// ===== Step 3: 备菜 =====
+function renderStep3(r) {
+  const list = calcShoppingList(r.ingredients, servings)
+  const homeItems = list.filter(item => isHomeStaple(item.name))
+
+  return `
+    <div class="section-title">✂️ 备菜步骤</div>
+    <div class="prep-list">
+      ${r.prepSteps.map(s => {
+        return `
+        <div class="prep-item">
+          <div class="step-num">${s.step}</div>
+          <div class="prep-content">
+            <div class="prep-text">${highlightStepText(s.content)}</div>
+          </div>
+        </div>`
+      }).join('')}
+    </div>
+
+    ${homeItems.length > 0 ? `
+    <div class="home-section" style="margin-top:16px">
+      <div class="section-title">🏠 已备好的材料</div>
+      <div class="home-tags">
+        ${homeItems.map(item => `<span class="home-tag"><span class="check">✓</span> ${item.name}</span>`).join('')}
+      </div>
+    </div>` : ''}
+
+    <button class="confirm-btn" onclick="confirmStep3()">备菜完成，选厨具去！ ✓</button>
+    <button class="back-btn" onclick="goToStep(1)">← 上一步</button>
+  `
+}
+
+function confirmStep3() {
+  currentStep = 3
+  renderDetail(document.getElementById('pageContent'))
+}
+
+// ===== Step 4: 做菜 =====
+function renderStep4(r) {
+  return `
+    <div class="section-title">🍳 开始做菜</div>
+    <p style="font-size:12px;color:#999;margin-bottom:12px">按步骤操作，完成一步点 ✓ 标记</p>
+    <div class="cook-list">
+      ${r.cookSteps.map((s, idx) => `
+        <div class="cook-item ${cookStepDone[idx]?'done':''}">
+          <div class="cook-header">
+            <div class="step-num">${s.step}</div>
+            <div class="cook-body">
+              <div class="cook-action">${s.action}</div>
+              <span class="cook-text">${highlightStepText(s.content)}</span>
+              ${s.knowledge ? `
+              <div class="knowledge-box">
+                <span class="k-icon">💡</span>
+                <span class="k-text">${s.knowledge}</span>
+              </div>` : ''}
+              ${s.timer ? `
+              <div class="timer-box" id="timerBox${idx}">
+                <div id="timerStart${idx}" class="timer-start" onclick="startTimer(${idx})">
+                  ⏱ 开始计时 ${s.timer.label} (${formatTime(s.timer.seconds)})
+                </div>
+                <div id="timerRun${idx}" class="timer-running" style="display:none">
+                  <span class="timer-countdown" id="timerCount${idx}">${formatTime(s.timer.seconds)}</span>
+                  <span class="timer-stop" onclick="stopTimer(${idx})">取消</span>
+                </div>
+                <div id="timerDone${idx}" class="timer-done" style="display:none">✅ 计时完成！</div>
+              </div>` : ''}
+            </div>
+          </div>
+          <div class="done-check ${cookStepDone[idx]?'checked':''}" onclick="toggleCookDone(${idx})">
+            ${cookStepDone[idx]?'✓':''}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+
+    <button class="confirm-btn" onclick="showCompletePopup()" style="margin-top:20px">
+      🍽️ 做完了
+    </button>
+    <button class="back-btn" onclick="goToStep(3)">← 上一步</button>
+  `
+}
+
+function showCompletePopup() {
+  const msg = currentRecipe ? `「${currentRecipe.name}」已经做好啦<br>你真是太厉害了！` : '菜已经做好啦，你真是太厉害了！'
+  document.getElementById('completeMsg').innerHTML = msg
+  document.getElementById('completeOverlay').style.display = 'flex'
+}
+
+function closeCompletePopup() {
+  document.getElementById('completeOverlay').style.display = 'none'
+  render('home')
+}
+
+function toggleCookDone(idx) {
+  cookStepDone[idx] = !cookStepDone[idx]
+  goToStep(4)
+  const steps = currentRecipe.cookSteps
+  const allDone = steps.every((_, i) => cookStepDone[i])
+  if (allDone) {
+    setTimeout(() => showCompletePopup(), 400)
+  }
+}
+
+// ========= 减脂餐打卡页 =========
+function renderDiet(container) {
+  const d = getDietData()
+  const today = new Date().toDateString()
+  const hasCheckedIn = d.lastDate === today
+  const milestone = getMilestone(d.totalDays)
+  const nextMile = milestone < 7 ? 7 : milestone < 14 ? 14 : milestone < 21 ? 21 : milestone < 30 ? 30 : 30
+  const progress = nextMile > 0 ? (d.totalDays % (milestone > 0 ? milestone : 0 || 7)) / ((nextMile - (milestone > 0 ? milestone : 0)) || 7) * 100 : 0
+  const canCheat = milestone >= 7 && !d.lastCheatDay || (d.lastCheatDay && d.totalDays - d.lastCheatDay >= 7)
+
+  container.innerHTML = `
+    <div class="diet-page">
+      <div style="background:linear-gradient(135deg,#e8f5e9,#c8e6c9);border-radius:20px;padding:30px 20px;margin-bottom:16px">
+        <div class="diet-streak">${d.streak}</div>
+        <div class="diet-label">连续打卡天数</div>
+        <div style="font-size:13px;color:#666;margin-top:8px">累计 ${d.totalDays} 天</div>
+      </div>
+
+      <button class="checkin-btn ${hasCheckedIn?'done':''}" onclick="doCheckin()" ${hasCheckedIn?'disabled':''}>
+        ${hasCheckedIn ? '✅ 今日已打卡' : '☑️ 今日打卡'}
+      </button>
+
+      <div class="diet-progress">
+        <div style="font-size:14px;font-weight:600;color:#2e7d32">里程碑</div>
+        <div style="font-size:12px;color:#666;margin-top:4px">${d.totalDays} / ${nextMile} 天</div>
+        <div class="diet-progress-bar"><div class="diet-progress-fill" style="width:${Math.min(100, (d.totalDays % (milestone||7)) / ((nextMile-(milestone||0))||7) * 100)}%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#999;margin-top:6px">
+          <span>🏁 7天</span><span>🏁 14天</span><span>🏁 21天</span><span>🏁 30天</span>
+        </div>
+      </div>
+
+      ${milestone >= 7 && canCheat ? `
+      <div class="milestone-card" onclick="goToCheat()">
+        <div class="emoji">🎉</div>
+        <div class="title">坚持 ${milestone} 天！可以吃放纵餐了！</div>
+        <div class="sub">点击选择你喜欢的口味 →</div>
+      </div>` : ''}
+      ${milestone >= 7 && !canCheat ? `
+      <div class="milestone-card" style="opacity:0.6">
+        <div class="emoji">😋</div>
+        <div class="title">上次放纵餐 ${d.totalDays - (d.lastCheatDay||0)} 天前</div>
+        <div class="sub">再坚持几天就可以再吃一次</div>
+      </div>` : ''}
+
+      <div style="margin-top:16px">
+        <button class="back-btn" onclick="goToFlavor('diet')">🥗 浏览减脂餐食谱</button>
+      </div>
+    </div>
+  `
+}
+
+function doCheckin() {
+  const d = getDietData()
+  const today = new Date().toDateString()
+  if (d.lastDate === today) { alert('今天已经打卡了！'); return }
+  const yesterday = new Date(Date.now() - 86400000).toDateString()
+  if (d.lastDate === yesterday || d.lastDate === '') {
+    d.streak = d.lastDate === yesterday ? d.streak + 1 : 1
+  } else {
+    d.streak = 1
+  }
+  d.lastDate = today
+  d.totalDays++
+  d.history.push(today)
+  saveDietData(d)
+  renderDiet(document.getElementById('pageContent'))
+}
+
+// ========= 放纵餐推荐 =========
+function getCheatRecipes(flavor) {
+  return RECIPES.filter(r => {
+    const types = DIET_TYPE_MAP[r.id] || []
+    return types.includes(flavor)
+  })
+}
+
+function goToCheat() {
+  currentFlavorType = 'cheat'
+  render('cheat')
+}
+
+function renderCheat(container) {
+  container.innerHTML = `
+    <div style="text-align:center;padding:10px 0 20px">
+      <div style="font-size:36px;margin-bottom:8px">🎉</div>
+      <div style="font-size:20px;font-weight:700;color:#1a1a1a">放纵餐时间！</div>
+      <div style="font-size:14px;color:#666;margin-top:4px">坚持了这么久，奖励自己一顿好的吧</div>
+    </div>
+    <div style="font-size:15px;font-weight:600;color:#333;margin-bottom:12px">想吃哪种口味？</div>
+    <div class="cheat-flavor-grid">
+      <div class="cheat-flavor-item" onclick="showCheatRecipes('light')">
+        <span class="cf-icon">🥗</span>
+        <span class="cf-name">清淡</span>
+      </div>
+      <div class="cheat-flavor-item" onclick="showCheatRecipes('heavy')">
+        <span class="cf-icon">🔥</span>
+        <span class="cf-name">重口</span>
+      </div>
+      <div class="cheat-flavor-item" onclick="showCheatRecipes('spicy')">
+        <span class="cf-icon">🌶️</span>
+        <span class="cf-name">麻辣</span>
+      </div>
+    </div>
+    <button class="back-btn" onclick="render('diet')">← 返回打卡页</button>
+  `
+}
+
+function showCheatRecipes(flavor) {
+  const recipes = getCheatRecipes(flavor)
+  if (recipes.length === 0) { alert('该分类暂无推荐'); return }
+  // 随机推荐一道
+  const pick = recipes[Math.floor(Math.random() * recipes.length)]
+  // 记录放纵餐
+  const d = getDietData()
+  d.lastCheatDay = d.totalDays
+  saveDietData(d)
+  // 跳转到详情
+  currentRecipe = pick
+  currentStep = 1; servings = 2
+  checkedItems = {}; homeItems = {}; selectedCookware = []; cookStepDone = {}
+  const cw = RECIPE_COOKWARE[pick.id] || []
+  selectedCookware = [...cw]
+  render('detail')
+}
+
+// ========= 用户 & 收藏 =========
+let userInfo = null
+function isLoggedIn() { return !!userInfo }
+function getUserData() {
+  try { return JSON.parse(localStorage.getItem('cookUser') || 'null') } catch(e) { return null }
+}
+function saveUserData(u) { localStorage.setItem('cookUser', JSON.stringify(u)) }
+function getFavorites() { return (userInfo?.favorites) || [] }
+function isFav(id) { return getFavorites().includes(id) }
+function toggleFav(id) {
+  if (!userInfo) return false
+  let favs = getFavorites()
+  const idx = favs.indexOf(id)
+  if (idx >= 0) favs.splice(idx, 1)
+  else favs.push(id)
+  userInfo.favorites = favs
+  saveUserData(userInfo)
+  return true
+}
+
+function toggleFavBtn(id) {
+  if (!userInfo) { alert('请先登录'); return }
+  toggleFav(id)
+  // 刷新当前页面
+  const container = document.getElementById('pageContent')
+  if (currentPage === 'list') renderList(container)
+  else if (currentPage === 'detail') renderDetail(container)
+  else if (currentPage === 'profile') renderProfile(container)
+}
+
+function doLogin() {
+  const input = document.getElementById('nicknameInput')
+  const name = input.value.trim() || '厨友' + Math.floor(Math.random() * 1000)
+  userInfo = { nickname: name, favorites: [] }
+  saveUserData(userInfo)
+  document.getElementById('loginOverlay').classList.add('hidden')
+  document.getElementById('navProfileBtn').classList.remove('hidden')
+  renderHome(document.getElementById('pageContent'))
+  document.getElementById('navTitle').textContent = '跟着做菜'
+}
+
+function goToProfile() {
+  render('profile')
+}
+
+function renderProfile(container) {
+  const favs = getFavorites()
+  const favRecipes = RECIPES.filter(r => favs.includes(r.id))
+  container.innerHTML = `
+    <div class="profile-header">
+      <div class="profile-avatar">${userInfo?.nickname?.[0] || '?'}</div>
+      <div class="profile-name">${userInfo?.nickname || '未知用户'}</div>
+      <span class="profile-badge">已收藏 ${favs.length} 道菜</span>
+    </div>
+    <div class="section-title">❤️ 自己想做的菜</div>
+    ${favRecipes.length > 0 ? `
+    <div class="recipe-list">
+      ${favRecipes.map(r => `
+        <div class="recipe-item" onclick="goToDetail('${r.id}')" style="position:relative">
+          <div class="recipe-info">
+            <div class="recipe-name">${r.name}</div>
+            <div class="recipe-desc">${r.description}</div>
+          </div>
+          <span class="heart-btn liked" onclick="event.stopPropagation();toggleFav('${r.id}');goToProfile()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:24px">♥</span>
+        </div>
+      `).join('')}
+    </div>` : `
+    <div style="text-align:center;padding:40px 0;color:#999;font-size:14px">
+      <div style="font-size:48px;margin-bottom:12px">💔</div>
+      还没有想做的菜<br>去食谱列表点 ♡ 收藏吧！
+    </div>`}
+    <button class="back-btn" onclick="render('home')" style="margin-top:20px">← 返回首页</button>
+  `
+}
+
+// ========= 计时器 =========
+function startTimer(idx) {
+  const step = currentRecipe.cookSteps[idx]
+  if (!step || !step.timer) return
+
+  document.getElementById('timerStart' + idx).style.display = 'none'
+  document.getElementById('timerRun' + idx).style.display = 'flex'
+
+  let remaining = step.timer.seconds
+  if (timerInterval) clearInterval(timerInterval)
+
+  timerInterval = setInterval(() => {
+    remaining--
+    if (remaining <= 0) {
+      clearInterval(timerInterval)
+      timerInterval = null
+      document.getElementById('timerRun' + idx).style.display = 'none'
+      document.getElementById('timerDone' + idx).style.display = 'block'
+      if (navigator.vibrate) navigator.vibrate(200)
+      alert('⏰ 时间到！' + step.action + '已完成，进入下一步吧')
+      return
+    }
+    document.getElementById('timerCount' + idx).textContent = formatTime(remaining)
+  }, 1000)
+}
+
+function stopTimer(idx) {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null }
+  document.getElementById('timerRun' + idx).style.display = 'none'
+  document.getElementById('timerStart' + idx).style.display = 'inline-block'
+}
+
+// ========= 启动 =========
+// 检查登录状态
+const saved = getUserData()
+if (saved && saved.nickname) {
+  userInfo = saved
+  document.getElementById('loginOverlay').classList.add('hidden')
+  document.getElementById('navProfileBtn').classList.remove('hidden')
+}
+render('home')
+</script>
+</body>
+</html>
